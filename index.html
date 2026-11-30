@@ -151,7 +151,7 @@
                             NITRIANSKA STREDOŠKOLSKÁ <span class="text-transparent bg-clip-text bg-gradient-to-r from-nsel-red via-rose-400 to-slate-200">E-ŠPORT LIGA</span>
                         </h1>
                         <p class="text-gray-300 text-base sm:text-lg leading-relaxed mb-8">
-                            Reprezentuj svoju strednú školu v najväčšom krajskom turnaji v hrách <strong class="text-white">Valorant</strong> a <strong class="text-white">League of Legends</strong>. Zmeraj si sily so školami z Nitry, Nových Zámkov, Levíc, Topoľčian či Komárna a prebojuj sa na veľké offline finále!
+                            Reprezentuj svoju strednú školu v najväčšom krajskom turnaji v hrách <strong class="text-rose-400">Valorant</strong> a <strong class="text-cyan-300">League of Legends</strong>. Zmeraj si sily so školami z Nitry, Nových Zámkov, Levíc, Topoľčian či Komárna a prebojuj sa na veľké offline finále!
                         </p>
                         <div class="flex flex-col sm:flex-row gap-4">
                             <button onclick="switchSection('register')" class="px-8 py-4 rounded-xl bg-nsel-red text-white font-extrabold text-base uppercase tracking-wider hover:bg-rose-500 transition-all flex items-center justify-center gap-2 esport-glow-red">
@@ -218,18 +218,18 @@
                         <i data-lucide="flame" class="w-6 h-6 text-nsel-red"></i> Súťažné tituly
                     </h2>
                     <!-- Valorant Card -->
-                    <div class="bg-nsel-card border border-nsel-border hover:border-nsel-red/60 rounded-2xl p-5 transition-all">
+                    <div class="bg-nsel-card border border-nsel-border hover:border-[#FF4655]/70 rounded-2xl p-5 transition-all">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="px-3 py-1 rounded-md bg-nsel-red/15 text-nsel-redLight font-display font-bold text-sm tracking-wider uppercase">5v5 Tactical Shooter</span>
+                            <span class="px-3 py-1 rounded-md bg-[#FF4655]/15 border border-[#FF4655]/35 text-[#FF5E6B] font-display font-bold text-sm tracking-wider uppercase">5v5 Tactical Shooter</span>
                             <span class="text-xs text-gray-400">BO1 / BO3</span>
                         </div>
                         <h3 class="font-display font-extrabold text-2xl text-white">VALORANT</h3>
                         <p class="text-sm text-gray-400 mt-1">Školské 5-členné tímy. Skupinová fáza online, semifinále a finále naživo v Nitre.</p>
                     </div>
                     <!-- LoL Card -->
-                    <div class="bg-nsel-card border border-nsel-border hover:border-slate-400/60 rounded-2xl p-5 transition-all">
+                    <div class="bg-nsel-card border border-nsel-border hover:border-[#0AC8B9]/70 rounded-2xl p-5 transition-all">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="px-3 py-1 rounded-md bg-slate-500/20 text-slate-300 font-display font-bold text-sm tracking-wider uppercase">5v5 MOBA</span>
+                            <span class="px-3 py-1 rounded-md bg-[#0AC8B9]/15 border border-[#0AC8B9]/35 text-[#22D3EE] font-display font-bold text-sm tracking-wider uppercase">5v5 MOBA</span>
                             <span class="text-xs text-gray-400">Tournament Draft</span>
                         </div>
                         <h3 class="font-display font-extrabold text-2xl text-white">LEAGUE OF LEGENDS</h3>
@@ -301,14 +301,14 @@
                             <div class="grid grid-cols-2 gap-3">
                                 <label class="cursor-pointer">
                                     <input type="radio" name="reg-game" value="Valorant" class="peer sr-only" required checked>
-                                    <div class="p-3 rounded-xl bg-nsel-dark border border-nsel-border peer-checked:border-nsel-red peer-checked:bg-nsel-red/15 text-center transition-all">
-                                        <span class="font-display font-bold text-base text-white">VALORANT</span>
+                                    <div class="p-3 rounded-xl bg-nsel-dark border border-nsel-border peer-checked:border-[#FF4655] peer-checked:bg-[#FF4655]/15 peer-checked:text-[#FF5E6B] text-center transition-all">
+                                        <span class="font-display font-bold text-base">VALORANT</span>
                                     </div>
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="radio" name="reg-game" value="League of Legends" class="peer sr-only" required>
-                                    <div class="p-3 rounded-xl bg-nsel-dark border border-nsel-border peer-checked:border-slate-300 peer-checked:bg-slate-400/15 text-center transition-all">
-                                        <span class="font-display font-bold text-base text-white">League of Legends</span>
+                                    <div class="p-3 rounded-xl bg-nsel-dark border border-nsel-border peer-checked:border-[#0AC8B9] peer-checked:bg-[#0AC8B9]/15 peer-checked:text-[#22D3EE] text-center transition-all">
+                                        <span class="font-display font-bold text-base">League of Legends</span>
                                     </div>
                                 </label>
                             </div>
@@ -378,8 +378,8 @@
                 <!-- Filter hier -->
                 <div class="flex flex-wrap gap-2 bg-nsel-card p-1.5 rounded-xl border border-nsel-border">
                     <button onclick="filterTeams('ALL')" id="team-filter-ALL" class="team-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-nsel-red text-white transition-all">Všetky hry</button>
-                    <button onclick="filterTeams('Valorant')" id="team-filter-Valorant" class="team-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">Valorant</button>
-                    <button onclick="filterTeams('League of Legends')" id="team-filter-LoL" class="team-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">League of Legends</button>
+                    <button onclick="filterTeams('Valorant')" id="team-filter-Valorant" class="team-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#FF5E6B] hover:bg-[#FF4655]/15 transition-all">Valorant</button>
+                    <button onclick="filterTeams('League of Legends')" id="team-filter-LoL" class="team-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#22D3EE] hover:bg-[#0AC8B9]/15 transition-all">League of Legends</button>
                 </div>
             </div>
 
@@ -400,8 +400,8 @@
                 <!-- Filter hier pre zápasy -->
                 <div class="flex flex-wrap gap-2 bg-nsel-card p-1.5 rounded-xl border border-nsel-border">
                     <button onclick="filterMatches('ALL')" id="match-filter-ALL" class="match-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-nsel-red text-white transition-all">Všetky hry</button>
-                    <button onclick="filterMatches('Valorant')" id="match-filter-Valorant" class="match-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">Valorant</button>
-                    <button onclick="filterMatches('League of Legends')" id="match-filter-LoL" class="match-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">League of Legends</button>
+                    <button onclick="filterMatches('Valorant')" id="match-filter-Valorant" class="match-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#FF5E6B] hover:bg-[#FF4655]/15 transition-all">Valorant</button>
+                    <button onclick="filterMatches('League of Legends')" id="match-filter-LoL" class="match-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#22D3EE] hover:bg-[#0AC8B9]/15 transition-all">League of Legends</button>
                 </div>
             </div>
 
@@ -612,6 +612,18 @@
         const clean = (s, n = 60) => String(s ?? '').replace(/[<>"`]/g, '').trim().slice(0, n);
         const fail = e => showToast('Zápis zlyhal: ' + (e.code || e.message), 'error');
 
+        function getGameBadgeClass(game) {
+            return game === 'Valorant'
+                ? 'bg-[#FF4655]/15 text-[#FF5E6B] border-[#FF4655]/40'
+                : 'bg-[#0AC8B9]/15 text-[#22D3EE] border-[#0AC8B9]/40';
+        }
+
+        function getGameTagClass(game) {
+            return game === 'Valorant'
+                ? 'bg-[#FF4655]/15 text-[#FF5E6B]'
+                : 'bg-[#0AC8B9]/15 text-[#22D3EE]';
+        }
+
         function initApp() {
             renderRegistrationPlayerInputs();
             refreshAllViews();
@@ -668,7 +680,10 @@
             document.getElementById('admin-regs-count').textContent = pendingRegs.length ? '(' + pendingRegs.length + ')' : '';
             c.innerHTML = pendingRegs.length ? pendingRegs.map(r => `
                 <div class="p-4 rounded-xl bg-nsel-dark border border-nsel-red/50 space-y-2">
-                    <div class="font-bold text-white">${esc(r.name)} <span class="text-xs text-gray-400">· ${esc(r.game)}</span></div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-white">${esc(r.name)}</span>
+                        <span class="px-2 py-0.5 rounded border text-[11px] font-bold uppercase ${getGameBadgeClass(r.game)}">${esc(r.game)}</span>
+                    </div>
                     <div class="text-xs text-gray-400">${esc(r.school)} • Kontakt: ${esc(r.contact)}</div>
                     <div class="text-xs text-gray-300">${(r.players || []).map(p => esc(p.name) + ' (' + esc(p.nick) + ')').join(', ')}</div>
                     <div class="flex gap-2">
@@ -787,7 +802,7 @@
             container.innerHTML = upcoming.map(m => {
                 const teamA = getTeamById(m.teamAId);
                 const teamB = getTeamById(m.teamBId);
-                const badgeColor = m.game === 'Valorant' ? 'bg-nsel-red/15 text-nsel-redLight border-nsel-red/30' : 'bg-slate-500/20 text-slate-300 border-slate-400/30';
+                const badgeColor = getGameBadgeClass(m.game);
 
                 return `
                     <div class="bg-nsel-card border border-nsel-border hover:border-nsel-red/50 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all">
@@ -890,14 +905,24 @@
         function filterTeams(game) {
             currentTeamFilter = game;
             document.querySelectorAll('.team-filter-btn').forEach(btn => {
-                btn.classList.remove('bg-nsel-red', 'text-white');
-                btn.classList.add('text-gray-400');
+                btn.classList.remove('bg-nsel-red', 'bg-[#FF4655]', 'bg-[#0AC8B9]', 'text-white', 'text-slate-950');
+                if (btn.id === 'team-filter-Valorant') btn.classList.add('text-[#FF5E6B]');
+                else if (btn.id === 'team-filter-LoL') btn.classList.add('text-[#22D3EE]');
+                else btn.classList.add('text-gray-400');
             });
             const btnId = game === 'League of Legends' ? 'team-filter-LoL' : `team-filter-${game}`;
             const activeBtn = document.getElementById(btnId);
             if (activeBtn) {
-                activeBtn.classList.add('bg-nsel-red', 'text-white');
-                activeBtn.classList.remove('text-gray-400');
+                if (game === 'Valorant') {
+                    activeBtn.classList.remove('text-[#FF5E6B]');
+                    activeBtn.classList.add('bg-[#FF4655]', 'text-white');
+                } else if (game === 'League of Legends') {
+                    activeBtn.classList.remove('text-[#22D3EE]');
+                    activeBtn.classList.add('bg-[#0AC8B9]', 'text-slate-950');
+                } else {
+                    activeBtn.classList.remove('text-gray-400');
+                    activeBtn.classList.add('bg-nsel-red', 'text-white');
+                }
             }
             renderTeams();
         }
@@ -912,10 +937,8 @@
             }
 
             grid.innerHTML = filtered.map(team => {
-                const isVal = team.game === 'Valorant';
-                const gameBadge = isVal 
-                    ? 'bg-nsel-red/15 text-nsel-redLight border-nsel-red/30' 
-                    : 'bg-slate-500/20 text-slate-300 border-slate-400/30';
+                const gameBadge = getGameBadgeClass(team.game);
+                const hoverBorder = team.game === 'Valorant' ? 'hover:border-[#FF4655]/60' : 'hover:border-[#0AC8B9]/60';
 
                 const playersHtml = team.players.map(p => `
                     <li class="flex items-center justify-between py-2 px-3 rounded-lg bg-nsel-dark/70 border border-nsel-border/60 text-sm">
@@ -930,12 +953,12 @@
                 `).join('');
 
                 return `
-                    <div class="bg-nsel-card border border-nsel-border hover:border-nsel-red/60 rounded-3xl p-6 transition-all flex flex-col justify-between shadow-lg">
+                    <div class="bg-nsel-card border border-nsel-border ${hoverBorder} rounded-3xl p-6 transition-all flex flex-col justify-between shadow-lg">
                         <div>
                             <div class="flex items-start justify-between gap-3 mb-4">
                                 <div>
-                                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-nsel-redLight mb-1">
-                                        <i data-lucide="graduation-cap" class="w-4 h-4"></i> ${team.school}
+                                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 mb-1">
+                                        <i data-lucide="graduation-cap" class="w-4 h-4 text-nsel-redLight"></i> ${team.school}
                                     </div>
                                     <h3 class="font-display font-extrabold text-2xl text-white tracking-wide">${team.name}</h3>
                                 </div>
@@ -964,14 +987,24 @@
         function filterMatches(game) {
             currentMatchFilter = game;
             document.querySelectorAll('.match-filter-btn').forEach(btn => {
-                btn.classList.remove('bg-nsel-red', 'text-white');
-                btn.classList.add('text-gray-400');
+                btn.classList.remove('bg-nsel-red', 'bg-[#FF4655]', 'bg-[#0AC8B9]', 'text-white', 'text-slate-950');
+                if (btn.id === 'match-filter-Valorant') btn.classList.add('text-[#FF5E6B]');
+                else if (btn.id === 'match-filter-LoL') btn.classList.add('text-[#22D3EE]');
+                else btn.classList.add('text-gray-400');
             });
             const btnId = game === 'League of Legends' ? 'match-filter-LoL' : `match-filter-${game}`;
             const activeBtn = document.getElementById(btnId);
             if (activeBtn) {
-                activeBtn.classList.add('bg-nsel-red', 'text-white');
-                activeBtn.classList.remove('text-gray-400');
+                if (game === 'Valorant') {
+                    activeBtn.classList.remove('text-[#FF5E6B]');
+                    activeBtn.classList.add('bg-[#FF4655]', 'text-white');
+                } else if (game === 'League of Legends') {
+                    activeBtn.classList.remove('text-[#22D3EE]');
+                    activeBtn.classList.add('bg-[#0AC8B9]', 'text-slate-950');
+                } else {
+                    activeBtn.classList.remove('text-gray-400');
+                    activeBtn.classList.add('bg-nsel-red', 'text-white');
+                }
             }
             renderMatches();
         }
@@ -991,11 +1024,11 @@
                 upcomingContainer.innerHTML = upcoming.map(m => {
                     const tA = getTeamById(m.teamAId);
                     const tB = getTeamById(m.teamBId);
-                    const badgeColor = m.game === 'Valorant' ? 'text-nsel-redLight bg-nsel-red/15' : 'text-slate-300 bg-slate-500/20';
+                    const badgeColor = getGameBadgeClass(m.game);
                     return `
                         <div class="bg-nsel-card border border-nsel-border rounded-2xl p-5">
                             <div class="flex items-center justify-between text-xs mb-3 pb-2 border-b border-nsel-border/60">
-                                <span class="font-bold uppercase px-2.5 py-0.5 rounded ${badgeColor}">${m.game}</span>
+                                <span class="font-bold uppercase px-2.5 py-0.5 rounded border ${badgeColor}">${m.game}</span>
                                 <span class="text-gray-300 font-semibold flex items-center gap-1.5">
                                     <i data-lucide="calendar" class="w-3.5 h-3.5 text-nsel-redLight"></i> ${formatDateSK(m.date)} o ${m.time}
                                 </span>
@@ -1027,12 +1060,13 @@
                     const tB = getTeamById(m.teamBId);
                     const winA = Number(m.scoreA) > Number(m.scoreB);
                     const winB = Number(m.scoreB) > Number(m.scoreA);
-                    const badgeColor = m.game === 'Valorant' ? 'text-nsel-redLight bg-nsel-red/15' : 'text-slate-300 bg-slate-500/20';
+                    const badgeColor = getGameBadgeClass(m.game);
+                    const winBorder = m.game === 'Valorant' ? 'border-[#FF4655] text-[#FF5E6B]' : 'border-[#0AC8B9] text-[#22D3EE]';
 
                     return `
                         <div class="bg-nsel-card border border-nsel-border rounded-2xl p-5">
                             <div class="flex items-center justify-between text-xs mb-3 pb-2 border-b border-nsel-border/60">
-                                <span class="font-bold uppercase px-2.5 py-0.5 rounded ${badgeColor}">${m.game}</span>
+                                <span class="font-bold uppercase px-2.5 py-0.5 rounded border ${badgeColor}">${m.game}</span>
                                 <span class="text-gray-400">Odohrané • ${formatDateSK(m.date)}</span>
                             </div>
                             <div class="grid grid-cols-11 items-center text-center gap-2">
@@ -1041,9 +1075,9 @@
                                     <div class="text-[11px] text-gray-500 truncate">${tA.school}</div>
                                 </div>
                                 <div class="col-span-3 flex items-center justify-center gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-lg bg-nsel-dark border ${winA ? 'border-nsel-red text-nsel-redLight' : 'border-nsel-border text-gray-500'} font-display font-extrabold text-lg">${m.scoreA}</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-nsel-dark border ${winA ? winBorder : 'border-nsel-border text-gray-500'} font-display font-extrabold text-lg">${m.scoreA}</span>
                                     <span class="text-gray-500 font-bold">:</span>
-                                    <span class="px-2.5 py-1 rounded-lg bg-nsel-dark border ${winB ? 'border-nsel-red text-nsel-redLight' : 'border-nsel-border text-gray-500'} font-display font-extrabold text-lg">${m.scoreB}</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-nsel-dark border ${winB ? winBorder : 'border-nsel-border text-gray-500'} font-display font-extrabold text-lg">${m.scoreB}</span>
                                 </div>
                                 <div class="col-span-4 text-left">
                                     <div class="font-display font-bold text-lg ${winB ? 'text-white' : 'text-gray-500'} leading-tight">${tB.name}</div>
@@ -1167,7 +1201,10 @@
                 return `
                     <div class="p-4 rounded-xl bg-nsel-dark border ${isDone ? 'border-nsel-red/40' : 'border-nsel-border'} space-y-3">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-nsel-redLight uppercase">${m.game} • ${formatDateSK(m.date)} ${m.time}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded border font-bold uppercase ${getGameBadgeClass(m.game)}">${m.game}</span>
+                                <span class="font-semibold text-gray-400">${formatDateSK(m.date)} ${m.time}</span>
+                            </div>
                             <button onclick="deleteMatch('${m.id}')" title="Zmazať zápas" class="text-gray-400 hover:text-nsel-redLight p-1">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
@@ -1229,7 +1266,7 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="font-display font-bold text-lg text-white">${t.name}</span>
-                            <span class="px-2 py-0.5 rounded bg-nsel-card border border-nsel-border text-[11px] font-bold text-nsel-redLight">${t.game}</span>
+                            <span class="px-2 py-0.5 rounded border text-[11px] font-bold uppercase ${getGameBadgeClass(t.game)}">${t.game}</span>
                         </div>
                         <div class="text-xs text-gray-400 mt-0.5">${t.school} • Kontakt: <span class="text-gray-300">${t.contact}</span></div>
                         <div class="text-[11px] text-gray-500 mt-1">Hráči: ${t.players.map(p => p.nick).join(', ')}</div>
