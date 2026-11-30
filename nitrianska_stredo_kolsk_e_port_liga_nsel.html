@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="sk" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSEL | Nitrianska Stredoškolská E-šport Liga</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani (pre herné nadpisy) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        nr: {
+                            blue: '#0055A5',      // Modrá farba Nitrianskeho kraja
+                            blueLight: '#1E88E5',
+                            yellow: '#FFD100',    // Žltá farba Nitrianskeho kraja
+                            dark: '#090D16',      // Hlavné pozadie
+                            card: '#111827',      // Pozadie kariet
+                            border: '#1F2937'     // Okraje
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090D16;
+            color: #F3F4F6;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 85, 165, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 30%, rgba(255, 209, 0, 0.06), transparent 35%);
+            background-attachment: fixed;
+        }
+        .esport-glow {
+            box-shadow: 0 0 25px rgba(0, 85, 165, 0.35);
+        }
+        .esport-glow-yellow {
+            box-shadow: 0 0 20px rgba(255, 209, 0, 0.25);
+        }
+        .tab-active {
+            color: #FFD100;
+            border-bottom: 2px solid #FFD100;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090D16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0055A5;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-nr-yellow selection:text-nr-dark">
+
+    <!-- NOTIFIKAČNÝ TOAST SYSTÉM (náhrada za alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- HORNÁ NAVIGÁCIA -->
+    <header class="sticky top-0 z-40 bg-nr-dark/90 backdrop-blur-md border-b border-nr-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchSection('home')">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-nr-blue to-blue-900 border border-nr-yellow/50 flex items-center justify-center esport-glow">
+                        <i data-lucide="trophy" class="w-6 h-6 text-nr-yellow"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-2xl tracking-wider text-white">NSEL</span>
+                        <span class="block text-[11px] uppercase tracking-widest text-nr-yellow font-semibold -mt-1">Nitriansky Kraj</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <button onclick="switchSection('home')" id="nav-home" class="nav-btn tab-active py-2 text-sm font-semibold uppercase tracking-wider transition-colors hover:text-nr-yellow">Prehľad</button>
+                    <button onclick="switchSection('teams')" id="nav-teams" class="nav-btn py-2 text-sm font-semibold uppercase tracking-wider text-gray-300 transition-colors hover:text-nr-yellow">Tímy & Súpisky</button>
+                    <button onclick="switchSection('matches')" id="nav-matches" class="nav-btn py-2 text-sm font-semibold uppercase tracking-wider text-gray-300 transition-colors hover:text-nr-yellow">Zápasy & Výsledky</button>
+                    <button onclick="switchSection('register')" id="nav-register" class="px-5 py-2.5 rounded-lg bg-nr-yellow text-nr-dark font-bold text-sm uppercase tracking-wider hover:bg-yellow-400 transition-all transform hover:scale-105 esport-glow-yellow flex items-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> Registrácia
+                    </button>
+                </nav>
+
+                <!-- Admin Status / Tlačidlo + Mobile Menu Button -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openAdminOrModal()" id="header-admin-btn" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-lg bg-nr-card border border-nr-border text-xs font-semibold text-gray-300 hover:border-nr-blueLight hover:text-white transition-all">
+                        <i data-lucide="shield" class="w-4 h-4 text-nr-blueLight"></i>
+                        <span id="admin-btn-text">Admin</span>
+                    </button>
+
+                    <!-- Mobile menu button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-lg bg-nr-card border border-nr-border text-gray-300 hover:text-white">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-nr-card border-b border-nr-border px-4 pt-2 pb-5 space-y-2">
+            <button onclick="switchSection('home'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-semibold text-white hover:bg-nr-dark">Prehľad ligy</button>
+            <button onclick="switchSection('teams'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-semibold text-gray-300 hover:bg-nr-dark">Tímy & Súpisky</button>
+            <button onclick="switchSection('matches'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-semibold text-gray-300 hover:bg-nr-dark">Zápasy & Výsledky</button>
+            <button onclick="switchSection('register'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-bold bg-nr-yellow text-nr-dark mt-2">Registrovať školský tím</button>
+            <button onclick="openAdminOrModal(); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-sm font-semibold text-nr-blueLight hover:bg-nr-dark border border-nr-border mt-2">
+                <i data-lucide="shield" class="w-4 h-4 inline mr-1"></i> Organizátor / Admin zóna
+            </button>
+        </div>
+    </header>
+
+    <!-- HLAVNÝ OBSAH APLIKÁCIE -->
+    <main class="flex-grow">
+
+        <!-- ==================== 1. SEKCIA: DOMOV / PREHĽAD ==================== -->
+        <section id="section-home" class="page-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+            <!-- Hero Banner -->
+            <div class="relative rounded-3xl bg-gradient-to-br from-nr-card via-[#0F172A] to-nr-blue/20 border border-nr-border p-8 sm:p-12 lg:p-16 overflow-hidden esport-glow">
+                <div class="absolute top-0 right-0 -mt-10 -mr-10 w-72 h-72 bg-nr-blue/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 -mb-10 -ml-10 w-72 h-72 bg-nr-yellow/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-nr-blue/20 border border-nr-blueLight/40 text-nr-yellow text-xs font-bold uppercase tracking-wider mb-6">
+                        <span class="w-2 h-2 rounded-full bg-nr-yellow animate-pulse"></span>
+                        Sezóna 2026/2027 • Registrácia otvorená
+                    </div>
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white leading-tight tracking-tight mb-6">
+                        NITRIANSKA STREDOŠKOLSKÁ <span class="text-transparent bg-clip-text bg-gradient-to-r from-nr-yellow to-yellow-200">E-ŠPORT LIGA</span>
+                    </h1>
+                    <p class="text-gray-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
+                        Reprezentuj svoju strednú školu v najväčšom krajskom turnaji v hrách <strong class="text-white">Valorant</strong> a <strong class="text-white">League of Legends</strong>. Zmeraj si sily so školami z Nitry, Nových Zámkov, Levíc, Topoľčian či Komárna a prebojuj sa na veľké offline finále!
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="switchSection('register')" class="px-8 py-4 rounded-xl bg-nr-yellow text-nr-dark font-extrabold text-base uppercase tracking-wider hover:bg-yellow-400 transition-all flex items-center justify-center gap-2 esport-glow-yellow">
+                            <i data-lucide="swords" class="w-5 h-5"></i> Prihlásiť školský tím
+                        </button>
+                        <button onclick="switchSection('matches')" class="px-8 py-4 rounded-xl bg-nr-dark/80 border border-nr-border text-white font-bold text-base uppercase tracking-wider hover:border-nr-blueLight transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="calendar" class="w-5 h-5 text-nr-blueLight"></i> Rozpis zápasov
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rýchle štatistiky -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-10">
+                <div class="bg-nr-card border border-nr-border rounded-2xl p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-nr-blue/20 text-nr-blueLight flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div id="stat-teams-count" class="font-display font-extrabold text-3xl text-white">0</div>
+                        <div class="text-xs sm:text-sm text-gray-400 font-medium">Prihlásených tímov</div>
+                    </div>
+                </div>
+                <div class="bg-nr-card border border-nr-border rounded-2xl p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-nr-yellow/10 text-nr-yellow flex items-center justify-center shrink-0">
+                        <i data-lucide="school" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div id="stat-schools-count" class="font-display font-extrabold text-3xl text-white">0</div>
+                        <div class="text-xs sm:text-sm text-gray-400 font-medium">Zapojených škôl</div>
+                    </div>
+                </div>
+                <div class="bg-nr-card border border-nr-border rounded-2xl p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-3xl text-white">2 Hry</div>
+                        <div class="text-xs sm:text-sm text-gray-400 font-medium">Valorant & LoL</div>
+                    </div>
+                </div>
+                <div class="bg-nr-card border border-nr-border rounded-2xl p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="map-pin" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-2xl sm:text-3xl text-white">15. Máj</div>
+                        <div class="text-xs sm:text-sm text-gray-400 font-medium">LAN Finále (Nitra)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Herné tituly + Najbližšie zápasy náhľad -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-12">
+                <!-- Podporované hry -->
+                <div class="lg:col-span-1 space-y-4">
+                    <h2 class="font-display font-bold text-2xl text-white uppercase tracking-wide flex items-center gap-2">
+                        <i data-lucide="flame" class="w-6 h-6 text-nr-yellow"></i> Súťažné tituly
+                    </h2>
+                    <!-- Valorant Card -->
+                    <div class="bg-nr-card border border-nr-border hover:border-rose-500/50 rounded-2xl p-5 transition-all">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-3 py-1 rounded-md bg-rose-500/15 text-rose-400 font-display font-bold text-sm tracking-wider uppercase">5v5 Tactical Shooter</span>
+                            <span class="text-xs text-gray-400">BO1 / BO3</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-2xl text-white">VALORANT</h3>
+                        <p class="text-sm text-gray-400 mt-1">Školské 5-členné tímy. Skupinová fáza online, semifinále a finále naživo v Nitre.</p>
+                    </div>
+                    <!-- LoL Card -->
+                    <div class="bg-nr-card border border-nr-border hover:border-sky-500/50 rounded-2xl p-5 transition-all">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-3 py-1 rounded-md bg-sky-500/15 text-sky-400 font-display font-bold text-sm tracking-wider uppercase">5v5 MOBA</span>
+                            <span class="text-xs text-gray-400">Tournament Draft</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-2xl text-white">LEAGUE OF LEGENDS</h3>
+                        <p class="text-sm text-gray-400 mt-1">Server EUNE. Reprezentuj svoju školu na Summoner's Rift a získaj titul majstra kraja.</p>
+                    </div>
+                </div>
+
+                <!-- Najbližšie zápasy na úvodnej stránke -->
+                <div class="lg:col-span-2">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-display font-bold text-2xl text-white uppercase tracking-wide flex items-center gap-2">
+                            <i data-lucide="clock" class="w-6 h-6 text-nr-blueLight"></i> Najbližšie zápasy
+                        </h2>
+                        <button onclick="switchSection('matches')" class="text-sm font-semibold text-nr-yellow hover:underline flex items-center gap-1">
+                            Všetky zápasy <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="home-upcoming-matches" class="space-y-3">
+                        <!-- Dynamicky generované cez JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. SEKCIA: REGISTRÁCIA TÍMU ==================== -->
+        <section id="section-register" class="page-section hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <div class="mb-8 text-center">
+                <span class="text-nr-yellow font-bold text-xs uppercase tracking-widest">Vstup do ligy</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1">REGISTRÁCIA ŠKOLSKÉHO TÍMU</h2>
+                <p class="text-gray-400 text-sm sm:text-base mt-2 max-w-xl mx-auto">
+                    Všetci 5 hráči v tíme musia byť žiakmi tej istej strednej školy v Nitrianskom kraji. Po odoslaní sa tím okamžite zobrazí v zozname tímov.
+                </p>
+            </div>
+
+            <form id="team-registration-form" class="bg-nr-card border border-nr-border rounded-3xl p-6 sm:p-10 space-y-8 shadow-2xl">
+                <!-- Základné údaje o tíme -->
+                <div>
+                    <h3 class="font-display font-bold text-xl text-white border-b border-nr-border pb-3 mb-5 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-nr-blue text-white text-sm flex items-center justify-center">1</span>
+                        Informácie o tíme a škole
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Výber školy -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">Stredná škola (Nitriansky kraj) *</label>
+                            <select id="reg-school-select" onchange="toggleCustomSchoolInput()" required class="w-full bg-nr-dark border border-nr-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-nr-yellow transition-colors">
+                                <option value="" disabled selected>-- Vyber svoju školu --</option>
+                                <option value="SPŠE Nitra">SPŠ elektrotechnická, Nitra</option>
+                                <option value="Gymnázium Párovská Nitra">Gymnázium Párovská 1, Nitra</option>
+                                <option value="Gymnázium Golianova Nitra">Gymnázium Golianova 68, Nitra</option>
+                                <option value="SOŠ polytechnická Nitra">SOŠ polytechnická, Nitra</option>
+                                <option value="Obchodná akadémia Nitra">Obchodná akadémia, Nitra</option>
+                                <option value="SPŠ Levice">SPŠ strojnícka a elektrotechnická, Levice</option>
+                                <option value="Gymnázium A. Vrábla Levice">Gymnázium Andreja Vrábla, Levice</option>
+                                <option value="Gymnázium Nové Zámky">Gymnázium M. R. Štefánika, Nové Zámky</option>
+                                <option value="SPŠ elektrotechnická Nové Zámky">SPŠ elektrotechnická S. A. Jedlika, Nové Zámky</option>
+                                <option value="Gymnázium Topoľčany">Gymnázium Topoľčany</option>
+                                <option value="Gymnázium H. Selyeho Komárno">Gymnázium Hansa Selyeho, Komárno</option>
+                                <option value="Gymnázium J. Fándlyho Šaľa">Gymnázium Juraja Fándlyho, Šaľa</option>
+                                <option value="Gymnázium J. Kráľa Zlaté Moravce">Gymnázium Janka Kráľa, Zlaté Moravce</option>
+                                <option value="OTHER">+ Iná stredná škola v Nitrianskom kraji...</option>
+                            </select>
+                            <!-- Skryté pole pre vlastnú školu -->
+                            <input type="text" id="reg-custom-school" placeholder="Zadaj presný názov školy a mesto" class="hidden mt-3 w-full bg-nr-dark border border-nr-yellow/60 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                        </div>
+
+                        <!-- Výber hry -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">Súťažná hra *</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="reg-game" value="Valorant" class="peer sr-only" required checked>
+                                    <div class="p-3 rounded-xl bg-nr-dark border border-nr-border peer-checked:border-rose-500 peer-checked:bg-rose-500/10 text-center transition-all">
+                                        <span class="font-display font-bold text-base text-white">VALORANT</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="reg-game" value="League of Legends" class="peer sr-only" required>
+                                    <div class="p-3 rounded-xl bg-nr-dark border border-nr-border peer-checked:border-sky-500 peer-checked:bg-sky-500/10 text-center transition-all">
+                                        <span class="font-display font-bold text-base text-white">League of Legends</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Názov tímu -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">Názov tímu *</label>
+                            <input type="text" id="reg-team-name" required maxlength="30" placeholder="napr. SPŠE Cyber Wolves" class="w-full bg-nr-dark border border-nr-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-nr-yellow transition-colors">
+                        </div>
+
+                        <!-- Kontakt na kapitána -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">Kontakt na kapitána (Discord alebo E-mail) *</label>
+                            <input type="text" id="reg-contact" required placeholder="napr. hrac#1234 alebo meno@skola.sk" class="w-full bg-nr-dark border border-nr-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-nr-yellow transition-colors">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Súpiska 5 hráčov -->
+                <div>
+                    <h3 class="font-display font-bold text-xl text-white border-b border-nr-border pb-3 mb-5 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-nr-blue text-white text-sm flex items-center justify-center">2</span>
+                        Základná zostava (5 hráčov)
+                    </h3>
+                    <div class="space-y-3">
+                        <!-- Hráč 1 (Kapitán) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 rounded-xl bg-nr-dark/70 border border-nr-yellow/40 items-center">
+                            <div class="sm:col-span-3 flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-nr-yellow text-nr-dark font-bold text-xs uppercase">Kapitán</span>
+                                <span class="text-sm font-semibold text-white">Hráč #1</span>
+                            </div>
+                            <div class="sm:col-span-5">
+                                <input type="text" id="p1-name" required placeholder="Meno a priezvisko (napr. Jakub Kováč)" class="w-full bg-nr-card border border-nr-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <input type="text" id="p1-nick" required placeholder="Herný Nick / Riot ID (napr. Kovi#SK1)" class="w-full bg-nr-card border border-nr-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                            </div>
+                        </div>
+
+                        <!-- Hráči 2 - 5 -->
+                        <div id="additional-players-inputs" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- Potvrdenie a odoslanie -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-nr-border">
+                    <label class="flex items-start gap-3 cursor-pointer text-xs text-gray-400">
+                        <input type="checkbox" required class="mt-0.5 rounded bg-nr-dark border-nr-border text-nr-yellow focus:ring-0">
+                        <span>Potvrdzujem, že všetci uvedení hráči navštevujú rovnakú strednú školu v Nitrianskom kraji a súhlasia s pravidlami ligy NSEL.</span>
+                    </label>
+                    <button type="submit" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-nr-yellow text-nr-dark font-extrabold text-sm uppercase tracking-wider hover:bg-yellow-400 transition-all shrink-0 esport-glow-yellow">
+                        Odoslať registráciu tímu
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ==================== 3. SEKCIA: TÍMY A SÚPISKY ==================== -->
+        <section id="section-teams" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div>
+                    <span class="text-nr-yellow font-bold text-xs uppercase tracking-widest">Účastníci sezóny</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1">REGISTROVANÉ TÍMY & SÚPISKY</h2>
+                </div>
+
+                <!-- Filter hier -->
+                <div class="flex flex-wrap gap-2 bg-nr-card p-1.5 rounded-xl border border-nr-border">
+                    <button onclick="filterTeams('ALL')" id="team-filter-ALL" class="team-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-nr-blue text-white transition-all">Všetky hry</button>
+                    <button onclick="filterTeams('Valorant')" id="team-filter-Valorant" class="team-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">Valorant</button>
+                    <button onclick="filterTeams('League of Legends')" id="team-filter-LoL" class="team-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">League of Legends</button>
+                </div>
+            </div>
+
+            <!-- Grid kariet tímov -->
+            <div id="teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                <!-- Dynamicky generované cez JS -->
+            </div>
+        </section>
+
+        <!-- ==================== 4. SEKCIA: ZÁPASY A VÝSLEDKY ==================== -->
+        <section id="section-matches" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div>
+                    <span class="text-nr-yellow font-bold text-xs uppercase tracking-widest">Harmonogram & Skóre</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1">ZÁPASY A VÝSLEDKY</h2>
+                </div>
+
+                <!-- Filter hier pre zápasy -->
+                <div class="flex flex-wrap gap-2 bg-nr-card p-1.5 rounded-xl border border-nr-border">
+                    <button onclick="filterMatches('ALL')" id="match-filter-ALL" class="match-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-nr-blue text-white transition-all">Všetky hry</button>
+                    <button onclick="filterMatches('Valorant')" id="match-filter-Valorant" class="match-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">Valorant</button>
+                    <button onclick="filterMatches('League of Legends')" id="match-filter-LoL" class="match-filter-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">League of Legends</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <!-- Nadchádzajúce zápasy -->
+                <div>
+                    <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-5 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-nr-yellow"></span> Nadchádzajúce zápasy
+                    </h3>
+                    <div id="upcoming-matches-list" class="space-y-4">
+                        <!-- Dynamicky generované cez JS -->
+                    </div>
+                </div>
+
+                <!-- Odohrané výsledky -->
+                <div>
+                    <h3 class="font-display font-bold text-2xl text-white uppercase tracking-wide mb-5 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-400"></span> Odohrané výsledky
+                    </h3>
+                    <div id="completed-matches-list" class="space-y-4">
+                        <!-- Dynamicky generované cez JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. SEKCIA: ADMIN PANEL (PO PRIHLÁSENÍ) ==================== -->
+        <section id="section-admin" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <!-- Horná lišta Admina -->
+            <div class="bg-gradient-to-r from-nr-card to-nr-blue/20 border border-nr-blueLight/40 rounded-2xl p-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-nr-yellow mb-1">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i> Administrátorský režim aktívny
+                    </div>
+                    <h2 class="font-display font-extrabold text-3xl text-white">SPRÁVA LIGY NSEL</h2>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-nr-dark border border-nr-border text-gray-300 hover:text-white hover:border-gray-500 text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Resetovať ukážkové dáta
+                    </button>
+                    <button onclick="adminLogout()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Odhlásiť sa
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Ľavý stĺpec: Správa zápasov (Pridanie & Zadávanie výsledkov) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Formulár: Naplánovať nový zápas -->
+                    <div class="bg-nr-card border border-nr-border rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-xl text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-nr-yellow"></i> Naplánovať nový zápas
+                        </h3>
+                        <form id="admin-add-match-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Hra</label>
+                                <select id="admin-match-game" onchange="updateAdminTeamDropdowns()" class="w-full bg-nr-dark border border-nr-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                                    <option value="Valorant">Valorant</option>
+                                    <option value="League of Legends">League of Legends</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Tím A</label>
+                                    <select id="admin-match-teamA" required class="w-full bg-nr-dark border border-nr-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-nr-yellow"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Tím B</label>
+                                    <select id="admin-match-teamB" required class="w-full bg-nr-dark border border-nr-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-nr-yellow"></select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Dátum</label>
+                                    <input type="date" id="admin-match-date" required class="w-full bg-nr-dark border border-nr-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Čas</label>
+                                    <input type="time" id="admin-match-time" required value="17:00" class="w-full bg-nr-dark border border-nr-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-nr-blue hover:bg-nr-blueLight text-white font-bold text-sm uppercase tracking-wider transition-all">
+                                Pridať zápas do rozpisu
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Zoznam zápasov v Admine (Zadávanie výsledkov / Mazanie) -->
+                    <div class="bg-nr-card border border-nr-border rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-xl text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-5 h-5 text-emerald-400"></i> Správa zápasov & výsledkov
+                        </h3>
+                        <div id="admin-matches-list" class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+                            <!-- Dynamicky generované cez JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pravý stĺpec: Správa registrovaných tímov -->
+                <div class="lg:col-span-7">
+                    <div class="bg-nr-card border border-nr-border rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-xl text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-nr-blueLight"></i> Správa tímov a súpisiek
+                        </h3>
+                        <p class="text-xs text-gray-400 mb-4">Tu môžeš schvaľovať nové registrácie, upravovať názvy tímov/hráčov alebo odstrániť neplatné tímy.</p>
+                        <div id="admin-teams-list" class="space-y-4">
+                            <!-- Dynamicky generované cez JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PÄTIČKA (FOOTER) -->
+    <footer class="bg-nr-card/80 border-t border-nr-border mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <i data-lucide="shield" class="w-5 h-5 text-nr-yellow"></i>
+                <span class="text-sm text-gray-400">
+                    © 2026 <strong class="text-white">Nitrianska Stredoškolská E-šport Liga (NSEL)</strong> • Študentský projekt pre školy v Nitrianskom kraji
+                </span>
+            </div>
+            <div class="flex items-center gap-6">
+                <button onclick="switchSection('register')" class="text-xs text-gray-400 hover:text-nr-yellow transition-colors">Registrácia</button>
+                <button onclick="switchSection('teams')" class="text-xs text-gray-400 hover:text-nr-yellow transition-colors">Tímy</button>
+                <button onclick="openAdminOrModal()" class="text-xs font-semibold text-gray-400 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-nr-dark border border-nr-border">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-nr-yellow"></i> Admin Login
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: ADMIN PRIHLÁSENIE ==================== -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-nr-card border border-nr-border rounded-3xl max-w-md w-full p-8 relative shadow-2xl">
+            <button onclick="closeModal('admin-login-modal')" class="absolute top-5 right-5 text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div class="w-12 h-12 rounded-2xl bg-nr-blue/20 border border-nr-blueLight/40 flex items-center justify-center text-nr-yellow mb-4">
+                <i data-lucide="key-round" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-2xl text-white">ADMIN PRIHLÁSENIE</h3>
+            <p class="text-sm text-gray-400 mt-1 mb-6">Prístup len pre hlavného organizátora ligy NSEL.</p>
+
+            <form id="admin-login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase mb-2">Administrátorské heslo</label>
+                    <input type="password" id="admin-password-input" required placeholder="Zadaj heslo..." class="w-full bg-nr-dark border border-nr-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                </div>
+                <div class="p-3 rounded-xl bg-nr-dark/80 border border-nr-border text-xs text-gray-400 flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-nr-yellow shrink-0"></i>
+                    <span>Demo prístup pre organizátora: heslo je <strong class="text-white font-mono">admin123</strong></span>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-nr-yellow text-nr-dark font-extrabold text-sm uppercase tracking-wider hover:bg-yellow-400 transition-all">
+                    Prihlásiť sa do správy
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ÚPRAVA TÍMU V ADMINE ==================== -->
+    <div id="edit-team-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-nr-card border border-nr-border rounded-3xl max-w-xl w-full p-6 sm:p-8 relative shadow-2xl my-8">
+            <button onclick="closeModal('edit-team-modal')" class="absolute top-5 right-5 text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 class="font-display font-extrabold text-2xl text-white mb-4">UPRAVIŤ TÍM A SÚPISKU</h3>
+            <form id="edit-team-form" class="space-y-4">
+                <input type="hidden" id="edit-team-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Názov tímu</label>
+                        <input type="text" id="edit-team-name" required class="w-full bg-nr-dark border border-nr-border rounded-xl px-3.5 py-2.5 text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Škola</label>
+                        <input type="text" id="edit-team-school" required class="w-full bg-nr-dark border border-nr-border rounded-xl px-3.5 py-2.5 text-white text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Hráči (Meno | Herný Nick)</label>
+                    <div id="edit-team-players-container" class="space-y-2"></div>
+                </div>
+                <div class="pt-3 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('edit-team-modal')" class="px-5 py-2.5 rounded-xl bg-nr-dark text-gray-300 text-sm font-semibold">Zrušiť</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-nr-yellow text-nr-dark text-sm font-bold uppercase">Uložiť zmeny</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APLIKAČNÁ LOGIKA ==================== -->
+    <script>
+        // --- 1. PREDVOLENÉ UKÁŽKOVÉ DÁTA PRE NITRIANSKY KRAJ ---
+        const DEFAULT_TEAMS = [
+            {
+                id: 'team-1',
+                name: 'SPŠE Cyber Wolves',
+                school: 'SPŠE Nitra',
+                game: 'Valorant',
+                contact: 'wolves_cap#1337',
+                approved: true,
+                players: [
+                    { name: 'Jakub Kováč', nick: 'Kovi#NR1', isCaptain: true },
+                    { name: 'Tomáš Horváth', nick: 'TomyAim#007', isCaptain: false },
+                    { name: 'Martin Varga', nick: 'Vargič#SVK', isCaptain: false },
+                    { name: 'Lukáš Tóth', nick: 'Tothy#999', isCaptain: false },
+                    { name: 'Samuel Baláž', nick: 'SamiJett#EU', isCaptain: false }
+                ]
+            },
+            {
+                id: 'team-2',
+                name: 'Párovská Phoenix',
+                school: 'Gymnázium Párovská Nitra',
+                game: 'Valorant',
+                contact: 'phoenix.parovska@gmail.com',
+                approved: true,
+                players: [
+                    { name: 'Filip Molnár', nick: 'FilipeX#NR', isCaptain: true },
+                    { name: 'Dávid Szabó', nick: 'Szabi#420', isCaptain: false },
+                    { name: 'Adam Šimko', nick: 'Shimy#111', isCaptain: false },
+                    { name: 'Patrik Urban', nick: 'Urbi#VAL', isCaptain: false },
+                    { name: 'Marek Polák', nick: 'Poli#777', isCaptain: false }
+                ]
+            },
+            {
+                id: 'team-3',
+                name: 'Golianova Guardians',
+                school: 'Gymnázium Golianova Nitra',
+                game: 'League of Legends',
+                contact: 'golianova_lol#8821',
+                approved: true,
+                players: [
+                    { name: 'Michal Hudák', nick: 'HudyTop#EUNE', isCaptain: true },
+                    { name: 'Oliver Nagy', nick: 'OliJungle#SK', isCaptain: false },
+                    { name: 'Kristián Kráľ', nick: 'KingMid#NR', isCaptain: false },
+                    { name: 'Sebastián Lukáč', nick: 'SebiADC#01', isCaptain: false },
+                    { name: 'Matúš Oravec', nick: 'MatesSupp#22', isCaptain: false }
+                ]
+            },
+            {
+                id: 'team-4',
+                name: 'Levice Lions',
+                school: 'SPŠ Levice',
+                game: 'League of Legends',
+                contact: 'lions.spslv@gmail.com',
+                approved: true,
+                players: [
+                    { name: 'Dominik Takáč', nick: 'DomiCarry#LV', isCaptain: true },
+                    { name: 'Richard Farkaš', nick: 'RikiLee#EUNE', isCaptain: false },
+                    { name: 'Peter Majer', nick: 'PeťoYasuo#SK', isCaptain: false },
+                    { name: 'Šimon Gajdoš', nick: 'SimiBot#99', isCaptain: false },
+                    { name: 'Andrej Kmeť', nick: 'AndyThresh#LV', isCaptain: false }
+                ]
+            }
+        ];
+
+        const DEFAULT_MATCHES = [
+            {
+                id: 'match-1',
+                game: 'Valorant',
+                teamAId: 'team-1',
+                teamBId: 'team-2',
+                date: '2026-12-05',
+                time: '17:30',
+                status: 'upcoming',
+                scoreA: null,
+                scoreB: null
+            },
+            {
+                id: 'match-2',
+                game: 'League of Legends',
+                teamAId: 'team-3',
+                teamBId: 'team-4',
+                date: '2026-12-06',
+                time: '18:00',
+                status: 'upcoming',
+                scoreA: null,
+                scoreB: null
+            },
+            {
+                id: 'match-3',
+                game: 'Valorant',
+                teamAId: 'team-2',
+                teamBId: 'team-1',
+                date: '2026-11-22',
+                time: '16:00',
+                status: 'completed',
+                scoreA: 11,
+                scoreB: 13
+            },
+            {
+                id: 'match-4',
+                game: 'League of Legends',
+                teamAId: 'team-4',
+                teamBId: 'team-3',
+                date: '2026-11-23',
+                time: '17:00',
+                status: 'completed',
+                scoreA: 0,
+                scoreB: 1
+            }
+        ];
+
+        // --- 2. STAV APLIKÁCIE A LOCALSTORAGE ---
+        let teams = [];
+        let matches = [];
+        let isAdmin = false;
+        let currentTeamFilter = 'ALL';
+        let currentMatchFilter = 'ALL';
+
+        function initApp() {
+            // Načítanie dát z localStorage alebo inicializácia ukážkových dát
+            const savedTeams = localStorage.getItem('nsel_teams');
+            const savedMatches = localStorage.getItem('nsel_matches');
+            const savedAdmin = sessionStorage.getItem('nsel_admin');
+
+            if (savedTeams) {
+                teams = JSON.parse(savedTeams);
+            } else {
+                teams = JSON.parse(JSON.stringify(DEFAULT_TEAMS));
+                saveData();
+            }
+
+            if (savedMatches) {
+                matches = JSON.parse(savedMatches);
+            } else {
+                matches = JSON.parse(JSON.stringify(DEFAULT_MATCHES));
+                saveData();
+            }
+
+            if (savedAdmin === 'true') {
+                isAdmin = true;
+                updateAdminUIState();
+            }
+
+            // Vygenerovanie polí pre hráčov 2-5 v registračnom formulári
+            renderRegistrationPlayerInputs();
+            
+            // Vykreslenie všetkých častí stránky
+            refreshAllViews();
+            lucide.createIcons();
+        }
+
+        function saveData() {
+            localStorage.setItem('nsel_teams', JSON.stringify(teams));
+            localStorage.setItem('nsel_matches', JSON.stringify(matches));
+        }
+
+        function refreshAllViews() {
+            updateStats();
+            renderHomeUpcomingMatches();
+            renderTeams();
+            renderMatches();
+            if (isAdmin) {
+                renderAdminPanel();
+            }
+            lucide.createIcons();
+        }
+
+        // --- 3. NAVIGÁCIA MEDZI SEKCIAMI ---
+        function switchSection(sectionName) {
+            // Skryť všetky sekcie
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            // Zobraziť vybranú
+            const target = document.getElementById(`section-${sectionName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Aktualizovať aktívny stav v hornom menu
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active', 'text-nr-yellow');
+                btn.classList.add('text-gray-300');
+            });
+            const activeBtn = document.getElementById(`nav-${sectionName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('text-gray-300');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- 4. NOTIFIKÁCIE (TOAST) ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-emerald-950/95 border-emerald-500 text-emerald-200' : 'bg-rose-950/95 border-rose-500 text-rose-200';
+            const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl border ${bgColor} shadow-2xl transform transition-all duration-300 translate-y-2 opacity-0 max-w-sm`;
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i>
+                <span class="text-sm font-medium">${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // --- 5. DOMOV / ŠTATISTIKY ---
+        function updateStats() {
+            document.getElementById('stat-teams-count').textContent = teams.length;
+            const uniqueSchools = new Set(teams.map(t => t.school.trim().toLowerCase()));
+            document.getElementById('stat-schools-count').textContent = uniqueSchools.size;
+        }
+
+        function getTeamById(id) {
+            return teams.find(t => t.id === id) || { name: 'Neznámy tím', school: 'Neznáma škola' };
+        }
+
+        function formatDateSK(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        function renderHomeUpcomingMatches() {
+            const container = document.getElementById('home-upcoming-matches');
+            const upcoming = matches.filter(m => m.status === 'upcoming').slice(0, 3);
+
+            if (upcoming.length === 0) {
+                container.innerHTML = `<div class="bg-nr-card border border-nr-border rounded-2xl p-6 text-center text-gray-400 text-sm">Momentálne nie sú naplánované žiadne ďalšie zápasy.</div>`;
+                return;
+            }
+
+            container.innerHTML = upcoming.map(m => {
+                const teamA = getTeamById(m.teamAId);
+                const teamB = getTeamById(m.teamBId);
+                const badgeColor = m.game === 'Valorant' ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' : 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+
+                return `
+                    <div class="bg-nr-card border border-nr-border hover:border-nr-blueLight/50 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all">
+                        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                            <span class="px-2.5 py-1 rounded-md border text-xs font-bold uppercase ${badgeColor}">${m.game}</span>
+                            <span class="text-xs font-semibold text-gray-400 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-nr-yellow"></i> ${formatDateSK(m.date)} • ${m.time}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-center gap-3 sm:gap-5 w-full sm:w-auto text-center">
+                            <div class="flex-1 sm:text-right">
+                                <div class="font-display font-bold text-lg text-white leading-tight">${teamA.name}</div>
+                                <div class="text-[11px] text-gray-400">${teamA.school}</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-nr-dark border border-nr-border font-display font-extrabold text-sm text-nr-yellow">VS</span>
+                            <div class="flex-1 sm:text-left">
+                                <div class="font-display font-bold text-lg text-white leading-tight">${teamB.name}</div>
+                                <div class="text-[11px] text-gray-400">${teamB.school}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- 6. REGISTRÁCIA TÍMU ---
+        function renderRegistrationPlayerInputs() {
+            const container = document.getElementById('additional-players-inputs');
+            let html = '';
+            for (let i = 2; i <= 5; i++) {
+                html += `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 rounded-xl bg-nr-dark/50 border border-nr-border items-center">
+                        <div class="sm:col-span-3">
+                            <span class="text-sm font-semibold text-gray-300">Hráč #${i}</span>
+                        </div>
+                        <div class="sm:col-span-5">
+                            <input type="text" id="p${i}-name" required placeholder="Meno a priezvisko" class="w-full bg-nr-card border border-nr-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <input type="text" id="p${i}-nick" required placeholder="Herný Nick / Tag" class="w-full bg-nr-card border border-nr-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-nr-yellow">
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleCustomSchoolInput() {
+            const select = document.getElementById('reg-school-select');
+            const customInput = document.getElementById('reg-custom-school');
+            if (select.value === 'OTHER') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+            }
+        }
+
+        document.getElementById('team-registration-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const schoolSelect = document.getElementById('reg-school-select').value;
+            const customSchool = document.getElementById('reg-custom-school').value.trim();
+            const finalSchool = schoolSelect === 'OTHER' ? customSchool : schoolSelect;
+
+            if (!finalSchool) {
+                showToast('Prosím vyber alebo zadaj názov strednej školy.', 'error');
+                return;
+            }
+
+            const game = document.querySelector('input[name="reg-game"]:checked').value;
+            const teamName = document.getElementById('reg-team-name').value.trim();
+            const contact = document.getElementById('reg-contact').value.trim();
+
+            const players = [];
+            for (let i = 1; i <= 5; i++) {
+                players.push({
+                    name: document.getElementById(`p${i}-name`).value.trim(),
+                    nick: document.getElementById(`p${i}-nick`).value.trim(),
+                    isCaptain: i === 1
+                });
+            }
+
+            const newTeam = {
+                id: 'team-' + Date.now(),
+                name: teamName,
+                school: finalSchool,
+                game: game,
+                contact: contact,
+                approved: true,
+                players: players
+            };
+
+            teams.unshift(newTeam);
+            saveData();
+            this.reset();
+            toggleCustomSchoolInput();
+            refreshAllViews();
+
+            showToast(`Tím "${teamName}" bol úspešne zaregistrovaný do ligy!`);
+            switchSection('teams');
+        });
+
+        // --- 7. ZOBRAZENIE TÍMOV A SÚPISIEK ---
+        function filterTeams(game) {
+            currentTeamFilter = game;
+            document.querySelectorAll('.team-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-nr-blue', 'text-white');
+                btn.classList.add('text-gray-400');
+            });
+            const btnId = game === 'League of Legends' ? 'team-filter-LoL' : `team-filter-${game}`;
+            const activeBtn = document.getElementById(btnId);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-nr-blue', 'text-white');
+                activeBtn.classList.remove('text-gray-400');
+            }
+            renderTeams();
+        }
+
+        function renderTeams() {
+            const grid = document.getElementById('teams-grid');
+            const filtered = currentTeamFilter === 'ALL' ? teams : teams.filter(t => t.game === currentTeamFilter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-nr-card border border-nr-border rounded-2xl p-10 text-center text-gray-400">Pre zvolenú hru zatiaľ nie sú registrované žiadne tímy.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(team => {
+                const isVal = team.game === 'Valorant';
+                const gameBadge = isVal 
+                    ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' 
+                    : 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+
+                const playersHtml = team.players.map(p => `
+                    <li class="flex items-center justify-between py-2 px-3 rounded-lg bg-nr-dark/70 border border-nr-border/60 text-sm">
+                        <div class="flex items-center gap-2">
+                            ${p.isCaptain 
+                                ? '<span title="Kapitán tímu" class="text-nr-yellow"><i data-lucide="crown" class="w-4 h-4"></i></span>' 
+                                : '<span class="w-4 h-4 inline-block text-center text-gray-600">•</span>'}
+                            <span class="text-gray-200 font-medium">${p.name}</span>
+                        </div>
+                        <span class="font-mono text-xs px-2 py-0.5 rounded bg-nr-card text-nr-yellow border border-nr-border">${p.nick}</span>
+                    </li>
+                `).join('');
+
+                return `
+                    <div class="bg-nr-card border border-nr-border hover:border-nr-blueLight/60 rounded-3xl p-6 transition-all flex flex-col justify-between shadow-lg">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div>
+                                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-nr-yellow mb-1">
+                                        <i data-lucide="graduation-cap" class="w-4 h-4"></i> ${team.school}
+                                    </div>
+                                    <h3 class="font-display font-extrabold text-2xl text-white tracking-wide">${team.name}</h3>
+                                </div>
+                                <span class="px-3 py-1 rounded-lg border text-xs font-bold uppercase tracking-wider shrink-0 ${gameBadge}">
+                                    ${team.game}
+                                </span>
+                            </div>
+
+                            <div class="mt-4">
+                                <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5 flex items-center justify-between">
+                                    <span>Aktívna súpiska (5 hráčov)</span>
+                                    <span class="text-[11px] text-gray-500">Meno • Herný Nick</span>
+                                </div>
+                                <ul class="space-y-2">
+                                    ${playersHtml}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // --- 8. ZOBRAZENIE ZÁPASOV A VÝSLEDKOV ---
+        function filterMatches(game) {
+            currentMatchFilter = game;
+            document.querySelectorAll('.match-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-nr-blue', 'text-white');
+                btn.classList.add('text-gray-400');
+            });
+            const btnId = game === 'League of Legends' ? 'match-filter-LoL' : `match-filter-${game}`;
+            const activeBtn = document.getElementById(btnId);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-nr-blue', 'text-white');
+                activeBtn.classList.remove('text-gray-400');
+            }
+            renderMatches();
+        }
+
+        function renderMatches() {
+            const upcomingContainer = document.getElementById('upcoming-matches-list');
+            const completedContainer = document.getElementById('completed-matches-list');
+
+            const filtered = currentMatchFilter === 'ALL' ? matches : matches.filter(m => m.game === currentMatchFilter);
+            const upcoming = filtered.filter(m => m.status === 'upcoming');
+            const completed = filtered.filter(m => m.status === 'completed');
+
+            // Nadchádzajúce
+            if (upcoming.length === 0) {
+                upcomingContainer.innerHTML = `<div class="bg-nr-card border border-nr-border rounded-2xl p-6 text-center text-gray-400 text-sm">Žiadne nadchádzajúce zápasy v tejto kategórii.</div>`;
+            } else {
+                upcomingContainer.innerHTML = upcoming.map(m => {
+                    const tA = getTeamById(m.teamAId);
+                    const tB = getTeamById(m.teamBId);
+                    const badgeColor = m.game === 'Valorant' ? 'text-rose-400 bg-rose-500/10' : 'text-sky-400 bg-sky-500/10';
+                    return `
+                        <div class="bg-nr-card border border-nr-border rounded-2xl p-5">
+                            <div class="flex items-center justify-between text-xs mb-3 pb-2 border-b border-nr-border/60">
+                                <span class="font-bold uppercase px-2.5 py-0.5 rounded ${badgeColor}">${m.game}</span>
+                                <span class="text-gray-300 font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-nr-yellow"></i> ${formatDateSK(m.date)} o ${m.time}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-11 items-center text-center gap-2">
+                                <div class="col-span-5 text-right">
+                                    <div class="font-display font-bold text-lg text-white leading-tight">${tA.name}</div>
+                                    <div class="text-[11px] text-gray-400 truncate">${tA.school}</div>
+                                </div>
+                                <div class="col-span-1">
+                                    <span class="font-display font-extrabold text-sm text-nr-yellow">VS</span>
+                                </div>
+                                <div class="col-span-5 text-left">
+                                    <div class="font-display font-bold text-lg text-white leading-tight">${tB.name}</div>
+                                    <div class="text-[11px] text-gray-400 truncate">${tB.school}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Odohrané
+            if (completed.length === 0) {
+                completedContainer.innerHTML = `<div class="bg-nr-card border border-nr-border rounded-2xl p-6 text-center text-gray-400 text-sm">Zatiaľ neboli odohrané žiadne zápasy v tejto kategórii.</div>`;
+            } else {
+                completedContainer.innerHTML = completed.map(m => {
+                    const tA = getTeamById(m.teamAId);
+                    const tB = getTeamById(m.teamBId);
+                    const winA = Number(m.scoreA) > Number(m.scoreB);
+                    const winB = Number(m.scoreB) > Number(m.scoreA);
+                    const badgeColor = m.game === 'Valorant' ? 'text-rose-400 bg-rose-500/10' : 'text-sky-400 bg-sky-500/10';
+
+                    return `
+                        <div class="bg-nr-card border border-nr-border rounded-2xl p-5">
+                            <div class="flex items-center justify-between text-xs mb-3 pb-2 border-b border-nr-border/60">
+                                <span class="font-bold uppercase px-2.5 py-0.5 rounded ${badgeColor}">${m.game}</span>
+                                <span class="text-gray-400">Odohrané • ${formatDateSK(m.date)}</span>
+                            </div>
+                            <div class="grid grid-cols-11 items-center text-center gap-2">
+                                <div class="col-span-4 text-right">
+                                    <div class="font-display font-bold text-lg ${winA ? 'text-nr-yellow' : 'text-gray-400'} leading-tight">${tA.name}</div>
+                                    <div class="text-[11px] text-gray-500 truncate">${tA.school}</div>
+                                </div>
+                                <div class="col-span-3 flex items-center justify-center gap-1.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-nr-dark border ${winA ? 'border-nr-yellow text-nr-yellow' : 'border-nr-border text-gray-400'} font-display font-extrabold text-lg">${m.scoreA}</span>
+                                    <span class="text-gray-500 font-bold">:</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-nr-dark border ${winB ? 'border-nr-yellow text-nr-yellow' : 'border-nr-border text-gray-400'} font-display font-extrabold text-lg">${m.scoreB}</span>
+                                </div>
+                                <div class="col-span-4 text-left">
+                                    <div class="font-display font-bold text-lg ${winB ? 'text-nr-yellow' : 'text-gray-400'} leading-tight">${tB.name}</div>
+                                    <div class="text-[11px] text-gray-500 truncate">${tB.school}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        // --- 9. ADMIN AUTENTIFIKÁCIA A SPRÁVA ---
+        function openAdminOrModal() {
+            if (isAdmin) {
+                switchSection('admin');
+                renderAdminPanel();
+            } else {
+                document.getElementById('admin-login-modal').classList.remove('hidden');
+                document.getElementById('admin-password-input').focus();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-password-input').value;
+            if (pass === 'admin123') {
+                isAdmin = true;
+                sessionStorage.setItem('nsel_admin', 'true');
+                this.reset();
+                closeModal('admin-login-modal');
+                updateAdminUIState();
+                switchSection('admin');
+                renderAdminPanel();
+                showToast('Úspešne prihlásený ako administrátor NSEL.');
+            } else {
+                showToast('Nesprávne heslo! Skús znova (demo: admin123).', 'error');
+            }
+        });
+
+        function adminLogout() {
+            isAdmin = false;
+            sessionStorage.removeItem('nsel_admin');
+            updateAdminUIState();
+            switchSection('home');
+            showToast('Bol si odhlásený z administrácie.');
+        }
+
+        function updateAdminUIState() {
+            const btnText = document.getElementById('admin-btn-text');
+            const btn = document.getElementById('header-admin-btn');
+            if (isAdmin) {
+                btnText.textContent = 'Admin Panel';
+                btn.classList.add('border-nr-yellow', 'text-nr-yellow');
+            } else {
+                btnText.textContent = 'Admin';
+                btn.classList.remove('border-nr-yellow', 'text-nr-yellow');
+            }
+        }
+
+        function renderAdminPanel() {
+            updateAdminTeamDropdowns();
+            renderAdminMatchesList();
+            renderAdminTeamsList();
+            lucide.createIcons();
+        }
+
+        // Naplnenie selectov tímov pre tvorbu zápasu podľa vybranej hry
+        function updateAdminTeamDropdowns() {
+            const selectedGame = document.getElementById('admin-match-game').value;
+            const filteredTeams = teams.filter(t => t.game === selectedGame);
+            const selectA = document.getElementById('admin-match-teamA');
+            const selectB = document.getElementById('admin-match-teamB');
+
+            const optionsHtml = filteredTeams.map(t => `<option value="${t.id}">${t.name} (${t.school})</option>`).join('');
+            selectA.innerHTML = optionsHtml || '<option value="">Žiadne tímy</option>';
+            selectB.innerHTML = optionsHtml || '<option value="">Žiadne tímy</option>';
+
+            if (filteredTeams.length > 1) {
+                selectB.selectedIndex = 1;
+            }
+        }
+
+        // Pridanie nového zápasu v Admine
+        document.getElementById('admin-add-match-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const game = document.getElementById('admin-match-game').value;
+            const teamAId = document.getElementById('admin-match-teamA').value;
+            const teamBId = document.getElementById('admin-match-teamB').value;
+            const date = document.getElementById('admin-match-date').value;
+            const time = document.getElementById('admin-match-time').value;
+
+            if (!teamAId || !teamBId || teamAId === teamBId) {
+                showToast('Vyber dva rôzne tímy pre zápas!', 'error');
+                return;
+            }
+
+            const newMatch = {
+                id: 'match-' + Date.now(),
+                game,
+                teamAId,
+                teamBId,
+                date,
+                time,
+                status: 'upcoming',
+                scoreA: null,
+                scoreB: null
+            };
+
+            matches.unshift(newMatch);
+            saveData();
+            refreshAllViews();
+            showToast('Nový zápas bol pridaný do rozpisu.');
+        });
+
+        // Zoznam zápasov v Admine (zadanie výsledku alebo zmazanie)
+        function renderAdminMatchesList() {
+            const container = document.getElementById('admin-matches-list');
+            if (matches.length === 0) {
+                container.innerHTML = `<p class="text-sm text-gray-400">Zatiaľ nie sú vytvorené žiadne zápasy.</p>`;
+                return;
+            }
+
+            container.innerHTML = matches.map(m => {
+                const tA = getTeamById(m.teamAId);
+                const tB = getTeamById(m.teamBId);
+                const isDone = m.status === 'completed';
+
+                return `
+                    <div class="p-4 rounded-xl bg-nr-dark border ${isDone ? 'border-emerald-500/30' : 'border-nr-border'} space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-nr-yellow uppercase">${m.game} • ${formatDateSK(m.date)} ${m.time}</span>
+                            <button onclick="deleteMatch('${m.id}')" title="Zmazať zápas" class="text-rose-400 hover:text-rose-300 p-1">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-sm font-semibold text-white">
+                            <span class="truncate flex-1">${tA.name}</span>
+                            <span class="text-xs text-gray-500">vs</span>
+                            <span class="truncate flex-1 text-right">${tB.name}</span>
+                        </div>
+                        <!-- Zadanie / úprava skóre -->
+                        <div class="flex items-center gap-2 pt-2 border-t border-nr-border/60">
+                            <input type="number" min="0" id="scoreA-${m.id}" value="${m.scoreA !== null ? m.scoreA : ''}" placeholder="0" class="w-16 bg-nr-card border border-nr-border rounded-lg px-2 py-1 text-center text-white text-sm">
+                            <span class="text-gray-400 font-bold">:</span>
+                            <input type="number" min="0" id="scoreB-${m.id}" value="${m.scoreB !== null ? m.scoreB : ''}" placeholder="0" class="w-16 bg-nr-card border border-nr-border rounded-lg px-2 py-1 text-center text-white text-sm">
+                            <button onclick="saveMatchResult('${m.id}')" class="ml-auto px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase">
+                                ${isDone ? 'Upraviť skóre' : 'Uložiť výsledok'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveMatchResult(matchId) {
+            const valA = document.getElementById(`scoreA-${matchId}`).value;
+            const valB = document.getElementById(`scoreB-${matchId}`).value;
+
+            if (valA === '' || valB === '') {
+                showToast('Zadaj skóre pre oba tímy.', 'error');
+                return;
+            }
+
+            const match = matches.find(m => m.id === matchId);
+            if (match) {
+                match.scoreA = parseInt(valA, 10);
+                match.scoreB = parseInt(valB, 10);
+                match.status = 'completed';
+                saveData();
+                refreshAllViews();
+                showToast('Výsledok zápasu bol uložený a presunutý do odohraných.');
+            }
+        }
+
+        function deleteMatch(matchId) {
+            matches = matches.filter(m => m.id !== matchId);
+            saveData();
+            refreshAllViews();
+            showToast('Zápas bol odstránený.');
+        }
+
+        // Správa tímov v Admine
+        function renderAdminTeamsList() {
+            const container = document.getElementById('admin-teams-list');
+            if (teams.length === 0) {
+                container.innerHTML = `<p class="text-sm text-gray-400">Žiadne registrované tímy.</p>`;
+                return;
+            }
+
+            container.innerHTML = teams.map(t => `
+                <div class="p-4 rounded-xl bg-nr-dark border border-nr-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-bold text-lg text-white">${t.name}</span>
+                            <span class="px-2 py-0.5 rounded bg-nr-card border border-nr-border text-[11px] font-bold text-nr-yellow">${t.game}</span>
+                        </div>
+                        <div class="text-xs text-gray-400 mt-0.5">${t.school} • Kontakt: <span class="text-gray-300">${t.contact}</span></div>
+                        <div class="text-[11px] text-gray-500 mt-1">Hráči: ${t.players.map(p => p.nick).join(', ')}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="openEditTeamModal('${t.id}')" class="px-3 py-2 rounded-lg bg-nr-blue/20 border border-nr-blueLight/40 text-nr-blueLight hover:bg-nr-blue hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Upraviť
+                        </button>
+                        <button onclick="deleteTeam('${t.id}')" class="px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Zmazať
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteTeam(teamId) {
+            teams = teams.filter(t => t.id !== teamId);
+            // Odstránime aj zápasy spojené s týmto tímom, aby nevznikli chyby
+            matches = matches.filter(m => m.teamAId !== teamId && m.teamBId !== teamId);
+            saveData();
+            refreshAllViews();
+            showToast('Tím bol odstránený zo systému.');
+        }
+
+        // Modálne okno pre úpravu tímu
+        function openEditTeamModal(teamId) {
+            const team = teams.find(t => t.id === teamId);
+            if (!team) return;
+
+            document.getElementById('edit-team-id').value = team.id;
+            document.getElementById('edit-team-name').value = team.name;
+            document.getElementById('edit-team-school').value = team.school;
+
+            const playersContainer = document.getElementById('edit-team-players-container');
+            playersContainer.innerHTML = team.players.map((p, idx) => `
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="edit-p-name-${idx}" value="${p.name}" required class="bg-nr-dark border border-nr-border rounded-lg px-3 py-2 text-white text-xs">
+                    <input type="text" id="edit-p-nick-${idx}" value="${p.nick}" required class="bg-nr-dark border border-nr-border rounded-lg px-3 py-2 text-nr-yellow font-mono text-xs">
+                </div>
+            `).join('');
+
+            document.getElementById('edit-team-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('edit-team-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const teamId = document.getElementById('edit-team-id').value;
+            const team = teams.find(t => t.id === teamId);
+            if (!team) return;
+
+            team.name = document.getElementById('edit-team-name').value.trim();
+            team.school = document.getElementById('edit-team-school').value.trim();
+
+            team.players.forEach((p, idx) => {
+                p.name = document.getElementById(`edit-p-name-${idx}`).value.trim();
+                p.nick = document.getElementById(`edit-p-nick-${idx}`).value.trim();
+            });
+
+            saveData();
+            closeModal('edit-team-modal');
+            refreshAllViews();
+            showToast('Zmeny v tíme boli úspešne uložené.');
+        });
+
+        // Resetovanie dát na pôvodný stav
+        function resetDemoData() {
+            teams = JSON.parse(JSON.stringify(DEFAULT_TEAMS));
+            matches = JSON.parse(JSON.stringify(DEFAULT_MATCHES));
+            saveData();
+            refreshAllViews();
+            showToast('Ukážkové dáta boli obnovené do pôvodného stavu.');
+        }
+
+        // Spustenie aplikácie po načítaní okna
+        window.onload = initApp;
+    </script>
+</body>
+</html>
