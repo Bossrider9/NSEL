@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NSEL | Nitrianska Stredoškolská E-šport Liga</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Rajdhani (pre herné nadpisy) -->
@@ -85,9 +86,7 @@
             <div class="flex items-center justify-between h-20">
                 <!-- Logo -->
                 <div class="flex items-center gap-3 cursor-pointer" onclick="switchSection('home')">
-                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-nr-blue to-blue-900 border border-nr-yellow/50 flex items-center justify-center esport-glow">
-                        <i data-lucide="trophy" class="w-6 h-6 text-nr-yellow"></i>
-                    </div>
+                    <img src="logo.svg" alt="NSEL Logo" class="w-12 h-14 object-contain drop-shadow-md">
                     <div>
                         <span class="font-display font-extrabold text-2xl tracking-wider text-white">NSEL</span>
                         <span class="block text-[11px] uppercase tracking-widest text-nr-yellow font-semibold -mt-1">Nitriansky Kraj</span>
@@ -253,7 +252,7 @@
                 <span class="text-nr-yellow font-bold text-xs uppercase tracking-widest">Vstup do ligy</span>
                 <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1">REGISTRÁCIA ŠKOLSKÉHO TÍMU</h2>
                 <p class="text-gray-400 text-sm sm:text-base mt-2 max-w-xl mx-auto">
-                    Všetci 5 hráči v tíme musia byť žiakmi tej istej strednej školy v Nitrianskom kraji. Po odoslaní sa tím okamžite zobrazí v zozname tímov.
+                    Všetci 5 hráči v tíme musia byť žiakmi tej istej strednej školy v Nitrianskom kraji. Po odoslaní sa tím zobrazí v zozname tímov po schválení organizátorom.
                 </p>
             </div>
 
@@ -433,7 +432,6 @@
                     <h2 class="font-display font-extrabold text-3xl text-white">SPRÁVA LIGY NSEL</h2>
                 </div>
                 <div class="flex flex-wrap gap-3">
-                    
                     <button onclick="adminLogout()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all">
                         <i data-lucide="log-out" class="w-4 h-4"></i> Odhlásiť sa
                     </button>
@@ -516,7 +514,7 @@
     <footer class="bg-nr-card/80 border-t border-nr-border mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <i data-lucide="shield" class="w-5 h-5 text-nr-yellow"></i>
+                <img src="logo.svg" alt="NSEL Logo" class="w-7 h-8 object-contain">
                 <span class="text-sm text-gray-400">
                     © 2026 <strong class="text-white">Nitrianska Stredoškolská E-šport Liga (NSEL)</strong> • Študentský projekt pre školy v Nitrianskom kraji
                 </span>
@@ -699,7 +697,7 @@
             }
         ];
 
-        // --- 2. STAV APLIKÁCIE A LOCALSTORAGE ---
+        // --- 2. STAV APLIKÁCIE A FIREBASE ---
         let teams = [];
         let matches = [];
         let isAdmin = false;
@@ -712,7 +710,6 @@
             projectId: "nsel-d2db9",
             appId: "1:1049622180860:web:0214272e624be84081f879"
         };
-        // Len pre zobrazenie admin tlačidiel. Skutočnú ochranu robia Firestore pravidlá!
         const ADMIN_EMAILS = ['m.valchon@gmail.com', 'boris.vytykacc@gmail.com', 'mezeimarek593@gmail.com'];
 
         let db = null, auth = null, srvT = {}, srvM = {}, unsubRegs = null, pendingRegs = [];
@@ -759,7 +756,6 @@
             });
         }
 
-        // Zmeny z existujúceho admin kódu sa porovnajú so serverom a zapíšu (pravidlá povolia len adminov)
         function saveData() {
             if (!db || !isAdmin) return;
             const sync = (arr, col, srv) => {
@@ -819,13 +815,10 @@
 
         // --- 3. NAVIGÁCIA MEDZI SEKCIAMI ---
         function switchSection(sectionName) {
-            // Skryť všetky sekcie
             document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
-            // Zobraziť vybranú
             const target = document.getElementById(`section-${sectionName}`);
             if (target) target.classList.remove('hidden');
 
-            // Aktualizovať aktívny stav v hornom menu
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('tab-active', 'text-nr-yellow');
                 btn.classList.add('text-gray-300');
@@ -1176,7 +1169,6 @@
                 renderAdminPanel();
             } else {
                 document.getElementById('admin-login-modal').classList.remove('hidden');
-                document.getElementById('admin-password-input').focus();
             }
         }
 
@@ -1219,7 +1211,6 @@
             lucide.createIcons();
         }
 
-        // Naplnenie selectov tímov pre tvorbu zápasu podľa vybranej hry
         function updateAdminTeamDropdowns() {
             const selectedGame = document.getElementById('admin-match-game').value;
             const filteredTeams = teams.filter(t => t.game === selectedGame);
@@ -1235,7 +1226,6 @@
             }
         }
 
-        // Pridanie nového zápasu v Admine
         document.getElementById('admin-add-match-form').addEventListener('submit', function(e) {
             e.preventDefault();
             const game = document.getElementById('admin-match-game').value;
@@ -1267,7 +1257,6 @@
             showToast('Nový zápas bol pridaný do rozpisu.');
         });
 
-        // Zoznam zápasov v Admine (zadanie výsledku alebo zmazanie)
         function renderAdminMatchesList() {
             const container = document.getElementById('admin-matches-list');
             if (matches.length === 0) {
@@ -1293,7 +1282,6 @@
                             <span class="text-xs text-gray-500">vs</span>
                             <span class="truncate flex-1 text-right">${tB.name}</span>
                         </div>
-                        <!-- Zadanie / úprava skóre -->
                         <div class="flex items-center gap-2 pt-2 border-t border-nr-border/60">
                             <input type="number" min="0" id="scoreA-${m.id}" value="${m.scoreA !== null ? m.scoreA : ''}" placeholder="0" class="w-16 bg-nr-card border border-nr-border rounded-lg px-2 py-1 text-center text-white text-sm">
                             <span class="text-gray-400 font-bold">:</span>
@@ -1334,7 +1322,6 @@
             showToast('Zápas bol odstránený.');
         }
 
-        // Správa tímov v Admine
         function renderAdminTeamsList() {
             const container = document.getElementById('admin-teams-list');
             if (teams.length === 0) {
@@ -1366,14 +1353,12 @@
 
         function deleteTeam(teamId) {
             teams = teams.filter(t => t.id !== teamId);
-            // Odstránime aj zápasy spojené s týmto tímom, aby nevznikli chyby
             matches = matches.filter(m => m.teamAId !== teamId && m.teamBId !== teamId);
             saveData();
             refreshAllViews();
             showToast('Tím bol odstránený zo systému.');
         }
 
-        // Modálne okno pre úpravu tímu
         function openEditTeamModal(teamId) {
             const team = teams.find(t => t.id === teamId);
             if (!team) return;
@@ -1413,10 +1398,8 @@
             showToast('Zmeny v tíme boli úspešne uložené.');
         });
 
-        // Resetovanie dát na pôvodný stav
         function resetDemoData() {}
 
-        // Spustenie aplikácie po načítaní okna
         window.onload = initApp;
     </script>
 </body>
